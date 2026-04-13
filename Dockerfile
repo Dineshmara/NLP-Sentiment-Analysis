@@ -1,21 +1,12 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-
+COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY backend ./backend
 
-EXPOSE 8080
+EXPOSE 8000
 
-ENV PORT=8080
-
-CMD streamlit run app.py \
-    --server.port=8080 \
-    --server.address=0.0.0.0 \
-    --server.headless=true \
-    --browser.serverAddress="0.0.0.0" \
-    --browser.gatherUsageStats=false \
-    --server.enableCORS=false
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]

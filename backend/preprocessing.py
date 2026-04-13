@@ -1,11 +1,9 @@
-import pandas as pd
-import numpy as np
 import re
 import ssl
 import string
 import nltk
 from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize
+from nltk.tokenize import word_tokenize, wordpunct_tokenize
 from nltk.stem import PorterStemmer, WordNetLemmatizer
 
 # Fix SSL certificate issue on macOS
@@ -16,17 +14,12 @@ except AttributeError:
 else:
     ssl._create_default_https_context = _create_unverified_https_context
 
-# Download required NLTK essentials
-def download_nltk_data():
-    """
-    Downloading necessary NLTK datasets
-    """
-    nltk.download('punkt')
-    nltk.download('stopwords')
-    nltk.download('wordnet')
-    nltk.download('punkt_tab')
-
-download_nltk_data()
+def has_nltk_resource(resource_path):
+    try:
+        nltk.data.find(resource_path)
+        return True
+    except LookupError:
+        return False
 
 class TextPreprocessor:
 
@@ -35,11 +28,15 @@ class TextPreprocessor:
     """
 
     def __init__(self, use_stemming=False, use_lemmatization=True):
-        self.stop_words = set(stopwords.words('english'))
+        try:
+            self.stop_words = set(stopwords.words('english'))
+        except LookupError:
+            self.stop_words = set()
         self.lemmatizer = WordNetLemmatizer()
         self.stemer = PorterStemmer()
         self.use_stemming = use_stemming
-        self.use_lemmatization = use_lemmatization
+        self.use_lemmatization = use_lemmatization and has_nltk_resource("corpora/wordnet")
+        self.use_punkt_tokenizer = has_nltk_resource("tokenizers/punkt")
 
     def step1_lowercase(self, text):
         return text.lower()
@@ -66,7 +63,10 @@ class TextPreprocessor:
         return clean_text
     
     def step7_tokenization(self,text):
-        tokens = word_tokenize(text)
+        if self.use_punkt_tokenizer:
+            tokens = word_tokenize(text)
+        else:
+            tokens = wordpunct_tokenize(text)
         return tokens
     
     def step8_remove_stopwords(self,tokens):
@@ -133,4 +133,3 @@ if __name__ == "__main__":
 
 
     
-

@@ -1,17 +1,12 @@
 # Classification Probelm in ML we have regression Logistic regression, SVM, NaiveBayes, RandomForest XG
 
 import numpy as np
-import pandas as pd
-from sklearn.model_selection import train_test_split, cross_val_predict
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
-from sklearn.metrics import confusion_matrix, classification_report
+from sklearn.metrics import confusion_matrix
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-import joblib
-import matplotlib.pyplot as plt
-import seaborn as sns
 
 
 class SentimentModel:
@@ -87,7 +82,7 @@ class SentimentModel:
             "f1_score":f1_score(y_test,y_pred)
         }
 
-        cm = confusion_matrix(y_test,y_pred)
+        confusion_matrix(y_test, y_pred)
 
         
 
